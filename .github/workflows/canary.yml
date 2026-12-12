@@ -105,6 +105,7 @@ jobs:
         with:
           toolchain: nightly
           target: aarch64-linux-android
+          components: rustfmt
           cache: false
 
       - name: Cache Cargo registry
