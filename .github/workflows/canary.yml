@@ -153,8 +153,9 @@ jobs:
           NDK="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
           # BoringSSL now really passes --target=aarch64-linux-android to bindgen (since its 2026-12-08 commit
           # "Drop empty include dirs from bssl-sys bindgen args"); without the NDK sysroot clang then reads the
-          # runner's glibc headers and stops at __float128. This only points bindgen at Android's headers.
-          export BINDGEN_EXTRA_CLANG_ARGS="--sysroot=$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          # runner's glibc headers and stops at __float128. This only points bindgen at Android's headers, with the
+          # API level the rest of BoringSSL is built for (BoringSSL passes the plain Rust target name, which has none).
+          export BINDGEN_EXTRA_CLANG_ARGS="--sysroot=$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot -D__ANDROID_API__=33 -D__ANDROID_MIN_SDK_VERSION__=33"
           cd boringssl
           "$ANDROID_SDK_ROOT/cmake/4.1.2/bin/cmake" -GNinja -B build \
             -DRUST_BINDINGS=aarch64-linux-android \
