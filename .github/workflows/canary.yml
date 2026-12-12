@@ -151,6 +151,10 @@ jobs:
           cargo install -q bindgen-cli
           export PATH="$HOME/.cargo/bin:$PATH"
           NDK="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
+          # BoringSSL now really passes --target=aarch64-linux-android to bindgen (since its 2026-12-08 commit
+          # "Drop empty include dirs from bssl-sys bindgen args"); without the NDK sysroot clang then reads the
+          # runner's glibc headers and stops at __float128. This only points bindgen at Android's headers.
+          export BINDGEN_EXTRA_CLANG_ARGS="--sysroot=$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
           cd boringssl
           "$ANDROID_SDK_ROOT/cmake/4.1.2/bin/cmake" -GNinja -B build \
             -DRUST_BINDINGS=aarch64-linux-android \
